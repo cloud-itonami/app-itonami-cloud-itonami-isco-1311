@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-1311
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.farmforestryproductionmanagement.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-1311")
+  (:iri-base "https://itonami.cloud/ns/farm-forestry-production-management#")
+
+  (class :farm-forestry-production-management/ProductionField
+    (:extends [:kotoba/Resource])
+    (:implements [:farm-forestry-production-management/DomainGovernedArtifact])
+    (:primary-key :farm-forestry-production-management/entityId)
+    (:required [:farm-forestry-production-management/entityId :farm-forestry-production-management/fieldName :farm-forestry-production-management/areaHectares :farm-forestry-production-management/landUseClass :farm-forestry-production-management/lastSurveyTimestamp :farm-forestry-production-management/isActive])
+    (:invariant "Actions classified as :high or :safety-critical must always receive an explicit GovernorDecision before execution.")
+    (:meaning "Governor gate that classifies and approves or rejects proposed actions based on risk tier and safety-critical thresholds."))
+
+  (class :farm-forestry-production-management/HarvestRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:farm-forestry-production-management/DomainGovernedArtifact])
+    (:primary-key :farm-forestry-production-management/entityId)
+    (:required [:farm-forestry-production-management/entityId :farm-forestry-production-management/yieldQuantity :farm-forestry-production-management/harvestDate :farm-forestry-production-management/qualityGrade :farm-forestry-production-management/robotOperatorId :farm-forestry-production-management/isVerified])
+    (:invariant "The actor never dispatches hardware directly; all physical actions are gated through the FarmGovernorGate.")
+    (:meaning "Robot actor that proposes harvest scheduling, yield logging, and anomaly detection actions under governor supervision."))
+
+  (class :farm-forestry-production-management/ResourcePlan
+    (:extends [:kotoba/Resource])
+    (:implements [:farm-forestry-production-management/DomainGovernedArtifact])
+    (:primary-key :farm-forestry-production-management/entityId)
+    (:required [:farm-forestry-production-management/entityId :farm-forestry-production-management/planName :farm-forestry-production-management/plannedStartDate :farm-forestry-production-management/plannedEndDate :farm-forestry-production-management/budgetAmount :farm-forestry-production-management/isApproved])
+    (:invariant "Once a HarvestRecord is marked isVerified, its yieldQuantity and harvestDate fields are immutable.")
+    (:meaning "Append-only audit ledger that records every harvest yield entry with robot operator identity and verification status."))
+
+  (class :farm-forestry-production-management/AnomalyReport
+    (:extends [:kotoba/Resource])
+    (:implements [:farm-forestry-production-management/DomainGovernedArtifact])
+    (:primary-key :farm-forestry-production-management/entityId)
+    (:required [:farm-forestry-production-management/entityId :farm-forestry-production-management/anomalyType :farm-forestry-production-management/severityLevel :farm-forestry-production-management/detectedTimestamp :farm-forestry-production-management/isResolved :farm-forestry-production-management/resolutionNotes])
+    (:invariant "A ResourcePlan's plannedStartDate must always precede its plannedEndDate, and isApproved must be true before any linked SupplyOrder is place")
+    (:meaning "Scheduling component that generates resource plans covering multiple production fields within a defined time window."))
+
+  (class :farm-forestry-production-management/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:farm-forestry-production-management/DomainGovernedArtifact])
+    (:primary-key :farm-forestry-production-management/entityId)
+    (:required [:farm-forestry-production-management/entityId :farm-forestry-production-management/decisionOutcome :farm-forestry-production-management/decisionTimestamp :farm-forestry-production-management/riskClassification :farm-forestry-production-management/governorRationale :farm-forestry-production-management/isEscalated])
+    (:invariant "Anomalies with severityLevel >= 4 must be escalated within 24 hours of detectedTimestamp.")
+    (:meaning "Robot subsystem that monitors fields and forest parcels for deviations from expected yield or health patterns."))
+
+  (class :farm-forestry-production-management/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:farm-forestry-production-management/DomainGovernedArtifact])
+    (:primary-key :farm-forestry-production-management/entityId)
+    (:required [:farm-forestry-production-management/entityId :farm-forestry-production-management/orderName :farm-forestry-production-management/orderDate :farm-forestry-production-management/totalCost :farm-forestry-production-management/supplierName :farm-forestry-production-management/isFulfilled])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An input-supply order (seeds, fertilizer, equipment) generated by the actor and gated by the governor."))
+
+  (relation :farm-forestry-production-management/fieldHarvestRecords
+    (:from :farm-forestry-production-management/ProductionField)
+    (:to :farm-forestry-production-management/HarvestRecord)
+    (:foreign-key :farm-forestry-production-management/entityId))
+
+  (relation :farm-forestry-production-management/resourcePlanFields
+    (:from :farm-forestry-production-management/ResourcePlan)
+    (:to :farm-forestry-production-management/ProductionField)
+    (:foreign-key :farm-forestry-production-management/entityId))
+
+  (relation :farm-forestry-production-management/anomalyReportsFields
+    (:from :farm-forestry-production-management/AnomalyReport)
+    (:to :farm-forestry-production-management/ProductionField)
+    (:foreign-key :farm-forestry-production-management/entityId))
+
+  (relation :farm-forestry-production-management/governorDecisionsActions
+    (:from :farm-forestry-production-management/GovernorDecision)
+    (:to :farm-forestry-production-management/ResourcePlan)
+    (:foreign-key :farm-forestry-production-management/entityId))
+
+  (relation :farm-forestry-production-management/supplyOrdersResourcePlans
+    (:from :farm-forestry-production-management/SupplyOrder)
+    (:to :farm-forestry-production-management/ResourcePlan)
+    (:foreign-key :farm-forestry-production-management/entityId))
+
+  (action :farm-forestry-production-management/log-harvest-yield
+    (:target :farm-forestry-production-management/HarvestRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new harvest yield entry captured by the data-collection robot for a production field."))
+
+  (action :farm-forestry-production-management/submit-resource-plan
+    (:target :farm-forestry-production-management/ResourcePlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a proposed resource plan for governor review and approval before execution."))
+
+  (action :farm-forestry-production-management/escalate-anomaly
+    (:target :farm-forestry-production-management/AnomalyReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Escalates a detected field or forest anomaly to the governor for safety-critical review."))
+
+  (action :farm-forestry-production-management/approve-governor-decision
+    (:target :farm-forestry-production-management/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a human operator override or ratification of a governor gate decision."))
+
+  (action :farm-forestry-production-management/place-supply-order
+    (:target :farm-forestry-production-management/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new supply order for inputs needed by an active resource plan."))
+
+)
