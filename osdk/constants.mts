@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isco-1311" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-131-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.farmforestryproductionmanagement" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isco1311" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsco1311" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Farm & Forestry Production Management" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for ISCO-08 1311 (Agricultural and Forestry Production Managers): models fields, harvest records, resource plans, and governor-gated actions for a robot-driven farm/forestry operation." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/farm-forestry-production-management-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISCO-1311 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISCO-1311: cloud-itonami-isco-1311" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ShokugyoGyoseiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isco1311ToRepositoryAnchor",
+    "fromObject": "Isco1311SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isco1311ToCanonicalParent",
+    "fromObject": "Isco1311SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isco-1311-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProductionField": "entityId",
-  "HarvestRecord": "entityId",
-  "ResourcePlan": "entityId",
-  "AnomalyReport": "entityId",
-  "GovernorDecision": "entityId",
-  "SupplyOrder": "entityId"
+  "Isco1311SchemeEntry": "schemeEntryId",
+  "Isco1311ConceptNode": "conceptNodeId",
+  "Isco1311CrosswalkEdge": "crosswalkEdgeId",
+  "Isco1311Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "log-harvest-yield": {
-    "objectType": "HarvestRecord",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isco1311SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "submit-resource-plan": {
-    "objectType": "ResourcePlan",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isco1311ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "escalate-anomaly": {
-    "objectType": "AnomalyReport",
-    "primaryKey": "entityId"
-  },
-  "approve-governor-decision": {
-    "objectType": "GovernorDecision",
-    "primaryKey": "entityId"
-  },
-  "place-supply-order": {
-    "objectType": "SupplyOrder",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isco1311CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
