@@ -1,22 +1,16 @@
-export {
-  approveGovernorDecision,
-  escalateAnomaly,
-  logHarvestYield,
-  placeSupplyOrder,
-  submitResourcePlan,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AnomalyReport,
-  GovernorDecision,
-  HarvestRecord,
-  ProductionField,
-  ResourcePlan,
-  SupplyOrder,
+  RepositoryAnchor,
+  Isco1311ConceptNode,
+  Isco1311CrosswalkEdge,
+  Isco1311Receipt,
+  Isco1311SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
